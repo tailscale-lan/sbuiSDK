@@ -3,7 +3,7 @@
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](LICENSE)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.7+-blue.svg)](https://www.typescriptlang.org/)
 
-UI component library and Server-Driven UI (SDUI) renderer built for the [**SaviorBill**](https://github.com/UNVISLATE/SaviorBill) ecosystem (`adminui` and [`SBPersonalAccountClient`](https://github.com/UNVISLATE/SBPersonalAccountClient)).
+UI component library and Server-Driven UI (SDUI) renderer built for the [**SaviorBill**](https://github.com/tailscale-lan/SaviorBill) ecosystem (`adminui` and [`SBPersonalAccountClient`](https://github.com/tailscale-lan/SBPersonalAccountClient)).
 
 ---
 
@@ -23,7 +23,7 @@ UI component library and Server-Driven UI (SDUI) renderer built for the [**Savio
 When cloning host repositories, fetch submodules recursively:
 
 ```bash
-git clone --recurse-submodules https://github.com/UNVISLATE/SaviorBill.git
+git clone --recurse-submodules https://github.com/tailscale-lan/SaviorBill.git
 ```
 
 ### Example: Liquid QR Code
@@ -63,6 +63,20 @@ export function ServiceView({ formData }: { formData: Record<string, unknown> })
   return <SchemaRenderer node={manifest} formData={formData} />;
 }
 ```
+
+### Localization
+
+Built-in component texts (dialog close button, select and date picker placeholders, date picker labels and presets, copy/reveal buttons) come from a locale dictionary. Supported locales are `zh-CN` (default) and `ru`. Month and weekday names are produced by `Intl.DateTimeFormat` for the active locale; weeks always start on Monday.
+
+```tsx
+import { SbuiLocaleProvider } from "@unvislate/sbui-sdk";
+
+<SbuiLocaleProvider locale="ru">
+  <App />
+</SbuiLocaleProvider>
+```
+
+Without a provider components render in `zh-CN`. Explicit `placeholder` props still take precedence over the dictionary.
 
 ---
 
