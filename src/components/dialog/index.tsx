@@ -1,6 +1,7 @@
 import React, { useEffect } from "react";
 import { createPortal } from "react-dom";
 import "./Dialog.css";
+import { useSbuiI18n } from "../../i18n";
 
 export interface DialogProps {
   open: boolean;
@@ -21,6 +22,7 @@ export const Dialog: React.FC<DialogProps> = ({
   footer,
   className = "",
 }) => {
+  const { t } = useSbuiI18n();
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape" && open) onClose();
@@ -50,7 +52,7 @@ export const Dialog: React.FC<DialogProps> = ({
           type="button"
           className="sbui-dialog-close-btn"
           onClick={onClose}
-          aria-label="Закрыть"
+          aria-label={t("dialog.close")}
         >
           &times;
         </button>

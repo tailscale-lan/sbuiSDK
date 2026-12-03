@@ -1,5 +1,6 @@
 import React, { useState, useRef, useEffect, useMemo } from "react";
 import "./DateTimePicker.css";
+import { useSbuiI18n } from "../../i18n";
 
 export interface DateTimePickerProps {
   value?: string | Date;
@@ -14,24 +15,22 @@ export interface DateTimePickerProps {
   style?: React.CSSProperties;
 }
 
-const MONTH_NAMES = [
-  "Январь", "Февраль", "Март", "Апрель", "Май", "Июнь",
-  "Июль", "Август", "Сентябрь", "Октябрь", "Ноябрь", "Декабрь"
-];
-const WEEKDAYS = ["Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Вс"];
+// 2024-01-01 是星期一：所有语言下日历网格都从星期一开始。
+const MONDAY = new Date(2024, 0, 1);
 
 export const DateTimePicker: React.FC<DateTimePickerProps> = ({
   value,
   onChange,
   mode = "datetime",
   label,
-  placeholder = "Выберите дату и время...",
+  placeholder,
   minDate,
   maxDate,
   showPresets = true,
   className = "",
   style,
 }) => {
+  const { locale, t } = useSbuiI18n();
   const [isOpen, setIsOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
 
@@ -193,11 +192,23 @@ export const DateTimePicker: React.FC<DateTimePickerProps> = ({
     if (mode === "date") setIsOpen(false);
   };
 
+  const weekdays = useMemo(() => {
+    const fmt = new Intl.DateTimeFormat(locale, { weekday: "short" });
+    return Array.from({ length: 7 }, (_, i) =>
+      fmt.format(new Date(MONDAY.getFullYear(), MONDAY.getMonth(), MONDAY.getDate() + i))
+    );
+  }, [locale]);
+
+  const monthTitle = useMemo(
+    () => new Intl.DateTimeFormat(locale, { year: "numeric", month: "long" }).format(new Date(viewYear, viewMonth, 1)),
+    [locale, viewYear, viewMonth]
+  );
+
   const formatDisplay = () => {
-    if (!selectedDate) return placeholder;
-    const pad = (n: number) => String(n).padStart(2, "0");
-    const dStr = `${pad(selectedDate.getDate())}.${pad(selectedDate.getMonth() + 1)}.${selectedDate.getFullYear()}`;
+    if (!selectedDate) return placeholder ?? t("datepicker.placeholder");
+    const dStr = new Intl.DateTimeFormat(locale, { year: "numeric", month: "2-digit", day: "2-digit" }).format(selectedDate);
     if (mode === "date") return dStr;
+    const pad = (n: number) => String(n).padStart(2, "0");
     const tStr = `${pad(selectedDate.getHours())}:${pad(selectedDate.getMinutes())}`;
     if (mode === "time") return tStr;
     return `${dStr} ${tStr}`;
@@ -244,13 +255,13 @@ export const DateTimePicker: React.FC<DateTimePickerProps> = ({
               {/* Header */}
               <div className="sbui-datepicker-header">
                 <span className="sbui-datepicker-month-title">
-                  {MONTH_NAMES[viewMonth]} {viewYear}
+                  {monthTitle}
                 </span>
                 <div className="sbui-datepicker-nav-buttons">
-                  <button type="button" onClick={prevMonth} aria-label="Предыдущий месяц">
+                  <button type="button" onClick={prevMonth} aria-label={t("datepicker.prev_month")}>
                     &lsaquo;
                   </button>
-                  <button type="button" onClick={nextMonth} aria-label="Следующий месяц">
+                  <button type="button" onClick={nextMonth} aria-label={t("datepicker.next_month")}>
                     &rsaquo;
                   </button>
                 </div>
@@ -258,7 +269,7 @@ export const DateTimePicker: React.FC<DateTimePickerProps> = ({
 
               {/* Weekday labels */}
               <div className="sbui-datepicker-weekdays">
-                {WEEKDAYS.map((w) => (
+                {weekdays.map((w) => (
                   <span key={w}>{w}</span>
                 ))}
               </div>
@@ -289,7 +300,7 @@ export const DateTimePicker: React.FC<DateTimePickerProps> = ({
           {/* Time Picker Section */}
           {(mode === "datetime" || mode === "time") && (
             <div className="sbui-datepicker-time-section">
-              <span className="sbui-time-label">Время</span>
+              <span className="sbui-time-label">{t("datepicker.time")}</span>
               <div className="sbui-time-inputs">
                 <input
                   type="number"
@@ -320,10 +331,10 @@ export const DateTimePicker: React.FC<DateTimePickerProps> = ({
           {/* Presets (hidden if mode === 'time') */}
           {showPresets && mode !== "time" && (
             <div className="sbui-datepicker-presets">
-              <button type="button" onClick={() => applyPreset(0)}>Сегодня</button>
-              <button type="button" onClick={() => applyPreset(1)}>Завтра</button>
-              <button type="button" onClick={() => applyPreset(7)}>+7 дней</button>
-              <button type="button" onClick={() => applyPreset(30)}>+30 дней</button>
+              <button type="button" onClick={() => applyPreset(0)}>{t("datepicker.today")}</button>
+              <button type="button" onClick={() => applyPreset(1)}>{t("datepicker.tomorrow")}</button>
+              <button type="button" onClick={() => applyPreset(7)}>{t("datepicker.plus_days", { n: 7 })}</button>
+              <button type="button" onClick={() => applyPreset(30)}>{t("datepicker.plus_days", { n: 30 })}</button>
             </div>
           )}
         </div>
