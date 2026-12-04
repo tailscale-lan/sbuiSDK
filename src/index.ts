@@ -1,4 +1,5 @@
 export * from "./types/schema";
+export * from "./i18n";
 export * from "./components/qr";
 export * from "./components/qr/qrMatrix";
 export * from "./components/datepicker/DateTimePicker";

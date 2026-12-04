@@ -1,5 +1,6 @@
 import React, { useState, useRef, useEffect } from "react";
 import "./Select.css";
+import { useSbuiI18n } from "../../i18n";
 
 export interface FormSelectOption {
   value: string;
@@ -23,10 +24,11 @@ export const Select: React.FC<SelectProps> = ({
   value,
   onChange,
   label,
-  placeholder = "Выберите вариант...",
+  placeholder,
   className = "",
   style,
 }) => {
+  const { t } = useSbuiI18n();
   const [isOpen, setIsOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
 
@@ -70,7 +72,7 @@ export const Select: React.FC<SelectProps> = ({
         <div className="sbui-select-value">
           {selectedOption?.icon && <span>{selectedOption.icon}</span>}
           <span style={{ color: selectedOption ? "inherit" : "var(--sbui-fg-muted)" }}>
-            {selectedOption?.label || placeholder}
+            {selectedOption?.label || placeholder || t("select.placeholder")}
           </span>
         </div>
         <div className={`sbui-select-chevron ${isOpen ? "is-open" : ""}`}>

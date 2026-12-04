@@ -64,6 +64,20 @@ export function ServiceView({ formData }: { formData: Record<string, unknown> })
 }
 ```
 
+### Localization
+
+Built-in component texts (dialog close button, select and date picker placeholders, date picker labels and presets, copy/reveal buttons) come from a locale dictionary. Supported locales are `zh-CN` (default) and `ru`. Month and weekday names are produced by `Intl.DateTimeFormat` for the active locale; weeks always start on Monday.
+
+```tsx
+import { SbuiLocaleProvider } from "@unvislate/sbui-sdk";
+
+<SbuiLocaleProvider locale="ru">
+  <App />
+</SbuiLocaleProvider>
+```
+
+Without a provider components render in `zh-CN`. Explicit `placeholder` props still take precedence over the dictionary.
+
 ---
 
 ## Development
