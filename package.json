@@ -29,7 +29,8 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build && tsc --emitDeclarationOnly",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test:i18n": "node --experimental-strip-types --test tests/locale.test.mjs"
   },
   "repository": {
     "type": "git",

@@ -1,3 +1,5 @@
+import { localizeNode } from "../locale/messages";
+import { useSbuiLocale } from "../locale/Provider";
 import React from "react";
 import type { SchemaNode } from "../../types/schema";
 import { QRCode } from "../qr";
@@ -22,6 +24,7 @@ const CopyFieldComponent: React.FC<{
   className?: string;
   style?: React.CSSProperties;
 }> = ({ label, value, secret = false, className, style }) => {
+  const { labels } = useSbuiLocale();
   const [copied, setCopied] = React.useState(false);
   const [revealed, setRevealed] = React.useState(!secret);
 
@@ -95,7 +98,7 @@ const CopyFieldComponent: React.FC<{
                 display: "flex",
                 alignItems: "center",
               }}
-              title={revealed ? "Скрыть" : "Показать"}
+              title={revealed ? labels.hide : labels.show}
             >
               {revealed ? (
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
@@ -126,7 +129,7 @@ const CopyFieldComponent: React.FC<{
             ) : (
               <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
             )}
-            <span>{copied ? "Скопировано" : "Копировать"}</span>
+            <span>{copied ? labels.copied : labels.copy}</span>
           </button>
         </div>
       </div>
@@ -209,7 +212,9 @@ export const SchemaRenderer: React.FC<SchemaRendererProps> = ({
   onFormChange,
   onAction,
 }) => {
+  const { locale } = useSbuiLocale();
   if (!node || typeof node !== "object") return null;
+  node = localizeNode(node, locale);
 
   // 1. Evaluate depends_on condition
   if (node.depends_on) {
@@ -656,9 +661,9 @@ export const SchemaRenderer: React.FC<SchemaRendererProps> = ({
   }
 };
 
-function interpolatePreview(node: any, ctx: Record<string, any>): any {
+function interpolatePreview(node: any, ctx: Record<string, any>, locale: string): any {
   if (!node || typeof node !== "object") return node;
-  const clone = { ...node };
+  const clone = { ...localizeNode(node, locale) };
   const strKeys = ["content", "value", "url", "label", "header", "footer", "logo", "title", "description"];
   for (const k of strKeys) {
     if (typeof clone[k] === "string") {
@@ -685,10 +690,10 @@ function interpolatePreview(node: any, ctx: Record<string, any>): any {
     }
   }
   if (clone.props && typeof clone.props === "object") {
-    clone.props = interpolatePreview(clone.props, ctx);
+    clone.props = interpolatePreview(clone.props, ctx, locale);
   }
   if (Array.isArray(clone.children)) {
-    clone.children = clone.children.map((ch: any) => interpolatePreview(ch, ctx));
+    clone.children = clone.children.map((ch: any) => interpolatePreview(ch, ctx, locale));
   }
   return clone;
 }
@@ -705,6 +710,7 @@ export const ManifestLivePreview: React.FC<{
   previewType?: "client_order_form" | "settings_form" | "layout" | "view_layout";
   className?: string;
 }> = ({ manifest, previewType = "client_order_form", className = "" }) => {
+  const { labels, locale } = useSbuiLocale();
   const [formData, setFormData] = React.useState<Record<string, unknown>>({});
 
   const parsed = React.useMemo(() => {
@@ -722,7 +728,7 @@ export const ManifestLivePreview: React.FC<{
   if (!parsed || (typeof parsed === "object" && Object.keys(parsed).length === 0)) {
     return (
       <div style={{ padding: "20px", textAlign: "center", color: "var(--sbui-fg-muted, #a1a1aa)", fontSize: "13px" }}>
-        Поля формы не настроены
+        {labels.empty}
       </div>
     );
   }
@@ -746,7 +752,7 @@ export const ManifestLivePreview: React.FC<{
         username: "sb_demo_user",
         key: "DEMO-KEY-1234-5678",
       };
-      const interpolated = interpolatePreview(viewNode, mockContext);
+      const interpolated = interpolatePreview(viewNode, mockContext, locale);
       return (
         <div className={`sbui-live-preview ${className}`} style={{ padding: "4px" }}>
           <SchemaRenderer
@@ -797,7 +803,8 @@ export const ManifestLivePreview: React.FC<{
     return (
       <div className={`sbui-live-preview ${className}`} style={{ display: "flex", flexDirection: "column", gap: "14px", padding: "8px" }}>
         <div style={{ display: "flex", flexDirection: "column", gap: "14px" }}>
-          {fields.map((f: any, idx: number) => {
+          {fields.map((field: any, idx: number) => {
+            const f = localizeNode(field, locale);
             const fieldNode: any = {
               id: f.id || `f_${idx}`,
               name: f.id,
@@ -847,8 +854,8 @@ export const ManifestLivePreview: React.FC<{
   return (
     <div style={{ padding: "20px", textAlign: "center", color: "var(--sbui-fg-muted, #a1a1aa)", fontSize: "13px" }}>
       {previewType === "client_order_form"
-        ? "Скрипт не требует ввода данных от покупателя при оформлении заказа"
-        : "Поля формы не настроены"}
+        ? labels.noInput
+        : labels.empty}
     </div>
   );
 };

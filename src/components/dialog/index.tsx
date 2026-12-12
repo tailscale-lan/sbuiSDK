@@ -1,3 +1,4 @@
+import { useSbuiLocale } from "../locale/Provider";
 import React, { useEffect } from "react";
 import { createPortal } from "react-dom";
 import "./Dialog.css";
@@ -21,6 +22,7 @@ export const Dialog: React.FC<DialogProps> = ({
   footer,
   className = "",
 }) => {
+  const { labels } = useSbuiLocale();
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape" && open) onClose();
@@ -50,7 +52,7 @@ export const Dialog: React.FC<DialogProps> = ({
           type="button"
           className="sbui-dialog-close-btn"
           onClick={onClose}
-          aria-label="Закрыть"
+          aria-label={labels.close}
         >
           &times;
         </button>
