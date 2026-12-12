@@ -81,3 +81,18 @@ npm run build
 Licensed under the **Apache License 2.0** — see [`LICENSE`](LICENSE).
 
 Copyright © 2026 [UNVISLATE](https://github.com/UNVISLATE)
+
+## Localization
+
+Wrap the application in `<SbuiProvider locale="zh-CN">` to localize controls
+without binding the SDK to an application framework for translations.
+Russian is the standalone default. English and Simplified Chinese are built in.
+An optional `messages` object overrides individual labels. The date picker uses
+Intl for month and weekday names.
+
+SDUI nodes may add `i18n: { label: { en: "Pay", "zh-CN": "支付" } }`.
+Only presentation fields are eligible (`title`, `description`, `header`, `footer`,
+`label`, `placeholder`, `content` on text nodes and `confirm_text` on custom actions). The fallback order is exact tag,
+primary language and finally the original field, which is written in the site
+language. Resolve translations
+before interpolating template variables. Run `npm run test:i18n` with Node 22.13+.
