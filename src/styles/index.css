@@ -10,6 +10,7 @@
 @import "../components/typography/Typography.css";
 @import "../components/dialog/Dialog.css";
 @import "../components/form/Select.css";
+@import "../components/locale/LanguagePicker.css";
 
 /* Base button styles */
 .sbui-btn {

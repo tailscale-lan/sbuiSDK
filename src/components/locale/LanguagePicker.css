@@ -1,0 +1,170 @@
+/* 折叠式语言选择器：按钮、桌面端弹出列表、窄屏底部面板 */
+
+.sbui-lang-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 34px;
+  padding: 0 10px;
+  border: 1px solid var(--sbui-border, #27272a);
+  border-radius: var(--sbui-radius-full, 9999px);
+  background: transparent;
+  color: var(--sbui-fg-muted, #a1a1aa);
+  font-family: var(--sbui-font-family);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color var(--sbui-duration-fast, 150ms) ease, border-color var(--sbui-duration-fast, 150ms) ease,
+    background var(--sbui-duration-fast, 150ms) ease;
+
+  &:hover,
+  &.is-open {
+    color: var(--sbui-fg, #f4f4f5);
+    border-color: var(--sbui-border-focus, #009080);
+    background: var(--sbui-surface-hover, #272730);
+  }
+
+  &:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(0, 144, 128, 0.35);
+  }
+
+  .sbui-lang-chevron {
+    display: flex;
+    transition: transform var(--sbui-duration-fast, 150ms) ease;
+  }
+
+  &.is-open .sbui-lang-chevron {
+    transform: rotate(180deg);
+  }
+}
+
+/* 窄屏只留地球图标，按钮变成正圆 */
+@media (max-width: 640px) {
+  .sbui-lang-trigger.is-compact {
+    width: 34px;
+    padding: 0;
+    justify-content: center;
+
+    .sbui-lang-current,
+    .sbui-lang-chevron {
+      display: none;
+    }
+  }
+}
+
+.sbui-lang-popover {
+  position: fixed;
+  z-index: 1000;
+  display: flex;
+  flex-direction: column;
+  min-width: 200px;
+  max-width: calc(100vw - 16px);
+  max-height: min(360px, calc(100vh - 16px));
+  padding: 6px;
+  border: 1px solid var(--sbui-border, #27272a);
+  border-radius: var(--sbui-radius-md, 14px);
+  background: var(--sbui-surface-elevated, #1e1e24);
+  /* 宿主可能把表面色设成半透明，模糊背后的内容以免透字 */
+  backdrop-filter: blur(24px);
+  box-shadow: var(--sbui-shadow-xl);
+  font-family: var(--sbui-font-family);
+  outline: none;
+  animation: sbui-fade-in var(--sbui-duration-fast, 150ms) ease;
+}
+
+
+.sbui-lang-list {
+  flex: 1;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.sbui-lang-option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 10px;
+  border-radius: var(--sbui-radius-sm, 8px);
+  color: var(--sbui-fg, #f4f4f5);
+  font-size: 13px;
+  cursor: pointer;
+  user-select: none;
+
+  &.is-active {
+    background: var(--sbui-surface-hover, #272730);
+  }
+
+  &.is-selected {
+    color: var(--sbui-primary, #009080);
+    font-weight: 600;
+  }
+}
+
+.sbui-lang-check {
+  flex-shrink: 0;
+}
+
+
+.sbui-lang-sheet-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: flex-end;
+  background: rgba(0, 0, 0, 0.55);
+  animation: sbui-fade-in var(--sbui-duration-fast, 150ms) ease;
+}
+
+.sbui-lang-sheet {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-height: 70vh;
+  padding: 8px 12px calc(12px + env(safe-area-inset-bottom));
+  box-sizing: border-box;
+  border-top: 1px solid var(--sbui-border, #27272a);
+  border-radius: var(--sbui-radius-lg, 20px) var(--sbui-radius-lg, 20px) 0 0;
+  background: var(--sbui-surface-elevated, #1e1e24);
+  backdrop-filter: blur(24px);
+  font-family: var(--sbui-font-family);
+  outline: none;
+  animation: sbui-lang-sheet-in var(--sbui-duration-normal, 250ms) cubic-bezier(0.16, 1, 0.3, 1);
+
+  .sbui-lang-option {
+    min-height: 44px;
+    font-size: 15px;
+  }
+}
+
+.sbui-lang-sheet-handle {
+  flex-shrink: 0;
+  width: 36px;
+  height: 4px;
+  margin: 0 auto 10px;
+  border-radius: 2px;
+  background: var(--sbui-border, #27272a);
+}
+
+.sbui-lang-sheet-title {
+  flex-shrink: 0;
+  padding: 0 4px 8px;
+  color: var(--sbui-fg-muted, #a1a1aa);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+@keyframes sbui-lang-sheet-in {
+  from {
+    transform: translateY(100%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}

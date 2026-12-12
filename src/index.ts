@@ -6,6 +6,7 @@ export * from "./components/layout";
 export * from "./components/typography";
 export * from "./components/dialog";
 export * from "./components/form";
+export * from "./components/locale";
 export * from "./components/renderer/SchemaRenderer";
 
 // Global stylesheet import

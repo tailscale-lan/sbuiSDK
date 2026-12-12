@@ -1,3 +1,4 @@
+import type { NodeTranslations } from "../components/locale/messages";
 export type ComponentType =
   // Layout Primitives
   | "row"
@@ -30,6 +31,7 @@ export type ComponentType =
   | "dialog";
 
 export interface BaseNode {
+  i18n?: NodeTranslations;
   type: ComponentType;
   id?: string;
   className?: string;
@@ -185,6 +187,7 @@ export interface CheckboxNode extends BaseNode {
 }
 
 export interface SelectOption {
+  i18n?: NodeTranslations;
   value: string | number;
   label: string;
   description?: string;

@@ -1,3 +1,4 @@
+import { useSbuiLocale } from "../locale/Provider";
 import React, { useState, useRef, useEffect, useMemo } from "react";
 import "./DateTimePicker.css";
 
@@ -14,24 +15,23 @@ export interface DateTimePickerProps {
   style?: React.CSSProperties;
 }
 
-const MONTH_NAMES = [
-  "Январь", "Февраль", "Март", "Апрель", "Май", "Июнь",
-  "Июль", "Август", "Сентябрь", "Октябрь", "Ноябрь", "Декабрь"
-];
-const WEEKDAYS = ["Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Вс"];
-
 export const DateTimePicker: React.FC<DateTimePickerProps> = ({
   value,
   onChange,
   mode = "datetime",
   label,
-  placeholder = "Выберите дату и время...",
+  placeholder,
   minDate,
   maxDate,
   showPresets = true,
   className = "",
   style,
 }) => {
+  const { locale, labels } = useSbuiLocale();
+  const WEEKDAYS = useMemo(() => {
+    const day = new Intl.DateTimeFormat(locale, { weekday: "short" });
+    return Array.from({ length: 7 }, (_, i) => day.format(new Date(2024, 0, 1 + i)));
+  }, [locale]);
   const [isOpen, setIsOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
 
@@ -194,7 +194,7 @@ export const DateTimePicker: React.FC<DateTimePickerProps> = ({
   };
 
   const formatDisplay = () => {
-    if (!selectedDate) return placeholder;
+    if (!selectedDate) return placeholder ?? labels.date;
     const pad = (n: number) => String(n).padStart(2, "0");
     const dStr = `${pad(selectedDate.getDate())}.${pad(selectedDate.getMonth() + 1)}.${selectedDate.getFullYear()}`;
     if (mode === "date") return dStr;
@@ -244,13 +244,13 @@ export const DateTimePicker: React.FC<DateTimePickerProps> = ({
               {/* Header */}
               <div className="sbui-datepicker-header">
                 <span className="sbui-datepicker-month-title">
-                  {MONTH_NAMES[viewMonth]} {viewYear}
+                  {new Intl.DateTimeFormat(locale, {month: "long", year: "numeric"}).format(new Date(viewYear, viewMonth, 1))}
                 </span>
                 <div className="sbui-datepicker-nav-buttons">
-                  <button type="button" onClick={prevMonth} aria-label="Предыдущий месяц">
+                  <button type="button" onClick={prevMonth} aria-label={labels.previousMonth}>
                     &lsaquo;
                   </button>
-                  <button type="button" onClick={nextMonth} aria-label="Следующий месяц">
+                  <button type="button" onClick={nextMonth} aria-label={labels.nextMonth}>
                     &rsaquo;
                   </button>
                 </div>
@@ -289,7 +289,7 @@ export const DateTimePicker: React.FC<DateTimePickerProps> = ({
           {/* Time Picker Section */}
           {(mode === "datetime" || mode === "time") && (
             <div className="sbui-datepicker-time-section">
-              <span className="sbui-time-label">Время</span>
+              <span className="sbui-time-label">{labels.time}</span>
               <div className="sbui-time-inputs">
                 <input
                   type="number"
@@ -320,10 +320,10 @@ export const DateTimePicker: React.FC<DateTimePickerProps> = ({
           {/* Presets (hidden if mode === 'time') */}
           {showPresets && mode !== "time" && (
             <div className="sbui-datepicker-presets">
-              <button type="button" onClick={() => applyPreset(0)}>Сегодня</button>
-              <button type="button" onClick={() => applyPreset(1)}>Завтра</button>
-              <button type="button" onClick={() => applyPreset(7)}>+7 дней</button>
-              <button type="button" onClick={() => applyPreset(30)}>+30 дней</button>
+              <button type="button" onClick={() => applyPreset(0)}>{labels.today}</button>
+              <button type="button" onClick={() => applyPreset(1)}>{labels.tomorrow}</button>
+              <button type="button" onClick={() => applyPreset(7)}>{labels.nextWeek}</button>
+              <button type="button" onClick={() => applyPreset(30)}>{labels.nextMonthPreset}</button>
             </div>
           )}
         </div>
